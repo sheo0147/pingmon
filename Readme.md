@@ -4,7 +4,7 @@
 **`pingmon`** は、イベント運用、データセンター構築、ネットワーク障害の迅速な切り分け（10台〜1,000台以上）向けに設計された、外部ライブラリ不要（純粋な Lua 5.1〜5.4 で動作）の軽量・ステートフル IPv4 ホスト監視ツールです。
 
 It cascades through **ICMP → ARP Cache / TCP → NetBIOS / SMB** to detect hosts even when ICMP is blocked by host firewalls (such as Windows Defender), automatically infers Windows hosts, and adapts its terminal layout to your screen size in real time.  
-**ICMP → ARP キャッシュ / TCP → NetBIOS / SMB** の 4 段階カスケード検査により、Windows Defender 等のホストファイアウォールで ICMP が遮断されている端末も確実に生存検出します。また、Windows ホストの自動推測や、ターミナルの画面サイズに応じたレイアウトのリアルタイム自動切替を備えています。
+**ICMP → ARP キャッシュ / TCP → NetBIOS / SMB** の 4 段階カスケード検査により、Windows Defender 等のホストファイアウォールで ICMP が遮断されている端末も生存検出します。また、Windows ホストの自動推測や、ターミナルの画面サイズに応じたレイアウトのリアルタイム自動切替を備えています。
 
 ---
 
