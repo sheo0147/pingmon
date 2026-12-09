@@ -24,22 +24,23 @@ local CONFIG = {
 }
 
 local ANSI = {
-  RESET    = "\27[0m",
-  BOLD     = "\27[1m",
-  RED      = "\27[31m",
-  GREEN    = "\27[32m",
-  YELLOW   = "\27[33m",
-  BLUE     = "\27[94m",     -- Windows用
-  MAGENTA  = "\27[35m",
-  CYAN     = "\27[36m",
-  B_RED    = "\27[1;31m",
-  B_GREEN  = "\27[1;32m",
-  B_YELLOW = "\27[1;33m",
-  B_BLUE   = "\27[1;94m",
-  B_CYAN   = "\27[1;36m",
-  HOME     = "\27[H",
-  CLR_ED   = "\27[J",
-  CLR_EL   = "\27[K",
+  RESET     = "\27[0m",
+  BOLD      = "\27[1m",
+  RED       = "\27[31m",
+  GREEN     = "\27[32m",
+  YELLOW    = "\27[33m",
+  BLUE      = "\27[94m",
+  MAGENTA   = "\27[35m",    -- scan (Purple) 用
+  CYAN      = "\27[36m",    -- Windows (水色) 用
+  B_RED     = "\27[1;31m",
+  B_GREEN   = "\27[1;32m",
+  B_YELLOW  = "\27[1;33m",
+  B_BLUE    = "\27[1;94m",
+  B_MAGENTA = "\27[1;35m",
+  B_CYAN    = "\27[1;36m",
+  HOME      = "\27[H",
+  CLR_ED    = "\27[J",
+  CLR_EL    = "\27[K",
 }
 
 -- ネットワークブロック見出し用のローテーションカラー
@@ -957,10 +958,16 @@ local function format_cell(h, mode, addr_mode, max_ip_len)
     or  "     "
 
   if h.state == "OK" then
-    if h.os_type == "win" then
-      base_color = ANSI.BLUE
-      bold_color = ANSI.B_BLUE
+    if h.method == "ARP" or h.method == "SMB" then
+      -- ARP / SMB(nc) 検出時はターミナルのデフォルト前景色（アドレス部分のみ太字）
+      base_color = ""
+      bold_color = ANSI.BOLD
+    elseif h.os_type == "win" then
+      -- Windows 推定時は水色 (Cyan)
+      base_color = ANSI.CYAN
+      bold_color = ANSI.B_CYAN
     else
+      -- ping (ICMP) 等の通常正常時は緑 (Green)
       base_color = ANSI.GREEN
       bold_color = ANSI.B_GREEN
     end
@@ -986,6 +993,7 @@ local function format_cell(h, mode, addr_mode, max_ip_len)
       result_str = format_rtt_left(h.last_rtt)
     end
   elseif h.state == "WARN" then
+    -- Warning 時は黄色 (Yellow)
     base_color = ANSI.YELLOW
     bold_color = ANSI.B_YELLOW
     if mode == "compact" then
@@ -995,6 +1003,7 @@ local function format_cell(h, mode, addr_mode, max_ip_len)
       result_str = string.format("%-7s", string.format("%d/%d", h.fail_count, CONFIG.fail_threshold))
     end
   elseif h.state == "DOWN" then
+    -- Down 時は赤 (Red)
     base_color = ANSI.RED
     bold_color = ANSI.B_RED
     if mode == "compact" then
@@ -1004,8 +1013,9 @@ local function format_cell(h, mode, addr_mode, max_ip_len)
       result_str = string.format("%-7s", string.format("DN(%d)", h.fail_count))
     end
   else
-    base_color = ANSI.CYAN
-    bold_color = ANSI.B_CYAN
+    -- scan (INIT) 時は Purple (Magenta)
+    base_color = ANSI.MAGENTA
+    bold_color = ANSI.B_MAGENTA
     if mode == "compact" then
       return bold_color .. addr_str .. ANSI.RESET .. base_color .. " scan" .. ANSI.RESET
     else
@@ -1130,11 +1140,11 @@ local function create_renderer_co(hosts, groups_24, groups_16, env)
       ANSI.BOLD, ANSI.RESET, pipeline_str, mode, last_addr_mode, spin, cycle,
       os.date("%H:%M:%S"), last_net_count, #hosts,
       ANSI.GREEN, last_counts.ok, ANSI.RESET,
-      ANSI.BLUE, last_counts.win, ANSI.RESET,
+      ANSI.CYAN, last_counts.win, ANSI.RESET,
       ANSI.YELLOW, last_counts.warn, CONFIG.warn_window_sec, last_counts.warn_window, ANSI.RESET,
       ANSI.RED, last_counts.down, ANSI.RESET,
       CONFIG.fail_threshold, CONFIG.down_check_interval, last_elapsed,
-      ANSI.CYAN, status_msg or "", ANSI.RESET
+      ANSI.MAGENTA, status_msg or "", ANSI.RESET
     )
   end
 
@@ -1286,7 +1296,7 @@ local function create_renderer_co(hosts, groups_24, groups_16, env)
         else
           buf[#buf + 1] = string.format(
             "%s... %d more hosts hidden (all OK)%s%s\n",
-            ANSI.CYAN, hidden_hosts, ANSI.RESET, ANSI.CLR_EL
+            ANSI.MAGENTA, hidden_hosts, ANSI.RESET, ANSI.CLR_EL
           )
         end
       end
